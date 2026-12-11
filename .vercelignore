@@ -9,3 +9,10 @@ dist-vercel
 *.sqlite*
 *.log
 tests
+backend
+ventas
+.venv
+__pycache__
+*.py
+*.key
+requirements.txt

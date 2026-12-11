@@ -1,43 +1,31 @@
-# Publicar el frontend de la florería
+# Frontend React en Vercel y API Django
 
-Vercel publicará la portada y la demo **de consulta con datos ficticios**. La instalación local mantiene el cobro, la persistencia y la sincronización del prototipo. No se suben bases de datos, sesiones ni claves.
+El repositorio contiene dos componentes: React para la interfaz y Django para la operación del coordinador. **La configuración de Vercel publica solamente la demo pública de consulta**, con ejemplos ficticios y sin acceso a bases, claves ni API operativa.
 
-## Configuración incluida
-
-| Campo | Valor |
+| Configuración de Vercel | Valor |
 | --- | --- |
 | Framework | Vite |
+| Install Command | `npm ci` |
 | Build Command | `npm run build:vercel` |
 | Output Directory | `dist-vercel` |
-| Install Command | `npm ci` |
-| Root Directory | Carpeta que contiene `package.json` y `vercel.json` de `sistema_ventas` |
+| Root Directory | Raíz de `sistema_ventas` |
 
-`vercel.json` define la compilación, el directorio y la navegación SPA. `.env.public` contiene únicamente la bandera pública `VITE_PUBLIC_PREVIEW=true`; no contiene secretos. `.vercelignore` excluye `runtime/`, bases SQLite, dependencias instaladas y otras salidas de compilación.
+`VITE_PUBLIC_PREVIEW=true` está en `.env.public`. No es un secreto. La compilación pública no permite cobrar, ajustar inventario ni anular ventas; sus formularios se mantienen únicamente en memoria.
 
-## Validar antes de publicar
+## Validar y publicar la demo
 
-```bash
+```powershell
 npm ci
-npm run check
 npm run build:vercel
 npm run preview:vercel
 ```
 
-Abre `http://127.0.0.1:8523`. La portada debe mostrar **Demo pública**, y al entrar se debe ver **Demo pública de consulta**. Los cobros, ajustes y anulaciones no deben estar disponibles.
+Abre `http://127.0.0.1:8523`, entra a la demo y verifica el rótulo de consulta. Importa `SONUTZ/sistema_ventas` en Vercel con los valores de la tabla. Conserva la URL devuelta por un despliegue correcto. Esta migración no ejecuta una publicación ni confirma un despliegue nuevo de Vercel.
 
-## Publicación con una cuenta conectada
+## API operativa
 
-1. Conectar la integración de Vercel o iniciar una sesión autorizada del CLI.
-2. Importar `SONUTZ/sistema_ventas` desde GitHub con la raíz del repositorio como Root Directory. Si la integración solicita acceso al repositorio, su propietario debe concederlo. También se puede publicar desde una copia local autorizada con el CLI.
-3. Conservar los valores de compilación de la tabla y publicar el frontend.
-4. Verificar que el despliegue termina correctamente y conservar la URL devuelta por Vercel.
+En la instalación local, Django y Waitress sirven tanto `/api/` como los archivos React de `dist/`, con un único origen y cookies de sesión. `npm start` ejecuta `python run.py serve_local`; Node no procesa ventas.
 
-No hace falta contratar servicios de pago para preparar estos archivos. Si la cuenta pide una contratación o un cambio de plan, revisarlo con el propietario antes de continuar.
+Para publicar una interfaz operativa en internet se necesita alojar Django por separado, preparar el dominio/origen de la API, HTTPS, cookies/CSRF y el mecanismo de comunicación con cada coordinador. La configuración actual conserva el alcance local: no expone SQLite ni la red del cliente. No basta cambiar la bandera de vista pública para disponer de un backend de nube.
 
-## Alcance
-
-La bandera de vista pública no reemplaza permisos de servidor: en esa compilación **no se publica ningún backend**. Los ejemplos ya son información pública y ficticia. La compilación operativa local valida cada operación en el servidor y exige sesión.
-
-La demo pública no promete trabajo sin internet: la operación LAN se usa abriendo el coordinador local en `http://IP-DEL-COORDINADOR:8520`. Una futura API alojada permitirá construir un portal operativo por internet con cuentas y almacenamiento persistente.
-
-Referencias: [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite), [configuración de compilación](https://vercel.com/docs/builds/configure-a-build) y [vercel.json](https://vercel.com/docs/project-configuration/vercel-json).
+`runtime/`, `.venv/`, claves y bases están excluidos de Git y del paquete Vercel. La instalación y operación local se documentan en [README.md](README.md).

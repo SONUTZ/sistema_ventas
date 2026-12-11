@@ -18,3 +18,8 @@ sync-keys.json
 *.pem
 *.pfx
 *.p12
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+*.key

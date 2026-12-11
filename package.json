@@ -1,19 +1,21 @@
 {
   "name": "sistema_ventas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.16.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.server.json && vite build",
-    "check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
-    "start": "node --experimental-sqlite build/server/start.js",
-    "test": "node --experimental-sqlite build/tests/core.test.js && node --experimental-sqlite build/tests/billing.test.js && node --experimental-sqlite build/tests/http.test.js",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "check": "tsc --noEmit -p tsconfig.json && python run.py check",
+    "start": "python run.py serve_local",
+    "test": "python run.py test ventas --noinput",
     "build:vercel": "tsc --noEmit -p tsconfig.json && vite build --mode public --outDir dist-vercel",
     "dev": "vite",
-    "preview:vercel": "vite preview --outDir dist-vercel --host 127.0.0.1 --port 8523"
+    "preview:vercel": "vite preview --outDir dist-vercel --host 127.0.0.1 --port 8523",
+    "migrate": "python run.py migrate",
+    "dev:backend": "python run.py serve_local"
   },
   "dependencies": {
     "react": "19.3.1",
