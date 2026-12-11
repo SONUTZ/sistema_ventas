@@ -7,7 +7,7 @@ export function BillingForm({input,onChange,total,issuer,buyerName,onSave,onConf
  const update=(key:keyof BillingInput,value:string|boolean)=>onChange({...input,[key]:value});
  const identify=input.kind==='factura'||input.kind==='boleta'&&(input.identifyBuyer||total>70000||input.identityKind!=='none');
  const select=(kind:DocumentKind)=>{setError('');onChange({...input,kind,identifyBuyer:kind==='factura'||kind==='boleta'&&input.identifyBuyer,identityKind:kind==='factura'?'ruc':kind==='ticket'?'none':input.identityKind,identityNumber:kind==='ticket'||kind==='factura'&&input.identityKind!=='ruc'?'':input.identityNumber});};
- return <form className="billing-form" onSubmit={e=>{e.preventDefault();setError('');try{const parsed=parseBillingInput(input);validateBilling(parsed,total,issuer);onChange(parsed);onSave();}catch(e){setError((e as Error).message);}}}>
+ return <form className="billing-form" onSubmit={e=>{e.preventDefault();setError('');try{const parsed=parseBillingInput(input);validateBilling(parsed,total,issuer);onChange(parsed);onSave();}catch(e){setError((e as Error).message);}}}><div className="modal-form-body">
   <div className="fulfillment-options">{([['ticket','Ticket',ReceiptText],['boleta','Boleta',FileText],['factura','Factura',Building2]] as const).map(([kind,label,Icon])=><button type="button" key={kind} aria-pressed={input.kind===kind} className={input.kind===kind?'selected':''} onClick={()=>select(kind)}><Icon size={17}/>{label}</button>)}</div>
   <div className="billing-note"><Info size={17}/><p>{input.kind==='ticket'?'Ticket interno de la venta. No sustituye un comprobante tributario.':'Se preparará un borrador sin validez tributaria. La emisión electrónica requiere la integración con SUNAT/PSE y la configuración de impuestos.'}</p></div>
   {input.kind==='boleta'&&<label className="checkbox billing-identify"><input type="checkbox" checked={identify} disabled={total>70000} onChange={e=>onChange({...input,identifyBuyer:e.target.checked,identityKind:e.target.checked?'dni':'none',identityNumber:''})}/>Identificar al comprador{total>70000?' · obligatorio por importe mayor a S/ 700':''}</label>}
@@ -25,19 +25,19 @@ export function BillingForm({input,onChange,total,issuer,buyerName,onSave,onConf
   </div>
   <p className="hint">Moneda: soles · Condición: contado. El documento identifica a quien compra; el destinatario de las flores se registra en el pedido. DNI/RUC se comprueban por formato; no se consulta su existencia ni estado.</p>
   {error&&<p className="form-error" role="alert">{error}</p>}
-  <div className="modal-actions"><button type="submit" className="btn primary">Guardar datos del comprobante</button></div>
+  </div><div className="modal-actions"><button type="submit" className="btn primary">Guardar datos del comprobante</button></div>
  </form>;
 }
 
 export function IssuerSettings({issuer,editable,act}:{issuer:IssuerProfile|null;editable:boolean;act:(path:string,body:unknown,message:string)=>Promise<unknown>}){
  const [draft,setDraft]=useState<IssuerProfile>(issuer||emptyIssuer()),[busy,setBusy]=useState(false),[error,setError]=useState('');
  return <section className="panel issuer-panel"><div className="panel-title"><div><h2>Datos del negocio emisor</h2><p>Se conservará una copia de estos datos en cada nuevo documento.</p></div><Building2 size={25}/></div>
-  <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const profile=parseIssuer(draft);await act('/issuer',profile,'Datos del emisor guardados para futuros documentos.');setDraft(profile);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>
+  <form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const profile=parseIssuer(draft);await act('/issuer',profile,'Datos del emisor guardados para futuros documentos.');setDraft(profile);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><div className="modal-form-body">
    <fieldset disabled={!editable||busy}><div className="order-fields">{([['legalName','Razón social / nombres del titular',200,true],['tradeName','Nombre comercial',100,false],['ruc','RUC del emisor',11,true],['address','Dirección del establecimiento / domicilio fiscal',250,true],['email','Correo del negocio',120,false],['phone','Teléfono del negocio',25,false]] as const).map(([key,label,max,required])=><label key={key} className={'field '+(key==='address'?'full':'')}>{label}{required?' *':''}<input type={key==='email'?'email':key==='phone'?'tel':'text'} inputMode={key==='ruc'?'numeric':undefined} required={required} maxLength={max} value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/></label>)}</div></fieldset>
    <p className="hint">Estos datos se usan para documentos de prueba. No ingreses clave SOL ni certificados. El RUC se valida por longitud y dígitos; no se verifica ante SUNAT. Los documentos anteriores conservan el emisor que tenían al registrarse.</p>
    <div className="billing-note"><Info size={18}/><p>Boletas y facturas permanecerán como borradores. Aún no se generan XML firmados, CDR ni correlativos fiscales, y no se ha configurado la afectación tributaria de los productos.</p></div>
    {error&&<p className="form-error" role="alert">{error}</p>}
-   <div className="modal-actions"><button className="btn primary" disabled={!editable||busy}>{busy?'Guardando…':'Guardar datos del emisor'}</button></div>
+   </div><div className="modal-actions"><button className="btn primary" disabled={!editable||busy}>{busy?'Guardando…':'Guardar datos del emisor'}</button></div>
   </form>
  </section>;
 }

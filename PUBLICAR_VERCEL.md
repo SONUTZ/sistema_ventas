@@ -28,7 +28,7 @@ Abre `http://127.0.0.1:8523`. La portada debe mostrar **Demo pública**, y al en
 ## Publicación con una cuenta conectada
 
 1. Conectar la integración de Vercel o iniciar una sesión autorizada del CLI.
-2. Importar `SONUTZ/sistema_ventas` desde GitHub con la raíz del repositorio como Root Directory. Al ser privado, Vercel necesita que su propietario conceda acceso a ese repositorio. También se puede publicar desde una copia local autorizada con el CLI.
+2. Importar `SONUTZ/sistema_ventas` desde GitHub con la raíz del repositorio como Root Directory. Si la integración solicita acceso al repositorio, su propietario debe concederlo. También se puede publicar desde una copia local autorizada con el CLI.
 3. Conservar los valores de compilación de la tabla y publicar el frontend.
 4. Verificar que el despliegue termina correctamente y conservar la URL devuelta por Vercel.
 

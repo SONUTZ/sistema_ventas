@@ -16,7 +16,7 @@ npm test
 npm start
 ```
 
-Después abre **http://127.0.0.1:8520**. La primera ejecución crea los datos ficticios en `runtime/`. El repositorio es privado y requiere acceso de su propietario o colaboradores autorizados. La copia entregada en Descargas conserva también los archivos compilados para usar sus lanzadores.
+Después abre **http://127.0.0.1:8520**. La primera ejecución crea los datos ficticios en `runtime/`. El repositorio contiene únicamente código y recursos de demostración; las bases, sesiones y claves se generan localmente. La copia entregada en Descargas conserva también los archivos compilados para usar sus lanzadores.
 
 ## Abrir la aplicación
 
@@ -96,6 +96,42 @@ Cada documento guarda una copia del emisor y del cliente junto con la venta. Cam
 **Alcance tributario:** el ticket es interno y las boletas/facturas quedan marcadas como borradores sin validez tributaria, tanto en pantalla como al imprimir. No se generan XML firmados, QR fiscal, CDR ni envío a SUNAT/PSE/OSE. Los impuestos y la afectación tributaria por producto no están configurados; los totales actuales son importes comerciales y no se presentan como base imponible ni IGV. Los borradores no acreditan emisión ni crédito fiscal. La sincronización con el central de prueba **no equivale a aceptación por SUNAT**. La anulación local de una venta tampoco tramita notas de crédito ni bajas tributarias.
 
 La preparación de estos formularios se contrastó el 10/12/2026 con [Factura — SUNAT](https://cpe.sunat.gob.pe/tipos_de_comprobantes/factura), [requisitos de factura](https://orientacion.sunat.gob.pe/02-factura) y [comprobantes desde sistemas del contribuyente](https://cpe.sunat.gob.pe/noticias/comprobantes-desde-los-sistemas-del-contribuyente). Antes de activar emisión real habrá que configurar régimen, productos/impuestos, certificados, proveedor y respuestas oficiales.
+
+## Diseño de la demo — actualización visual
+
+La interfaz conserva el tema de florería verde y coral, con una jerarquía visual renovada: cifras del resumen antes del bloque fotográfico, tarjetas de producto ilustradas y una fotografía referencial del ramo de rosas. Los precios y existencias visibles siguen procediendo del mismo catálogo.
+
+- Entradas breves de pantallas, tarjetas y gráficos; revelado de secciones al desplazarse por la portada.
+- Transiciones de selección, botones, categorías y tarjetas, con estados de foco visibles.
+- Animación de cifras al cambiar su valor; los lectores de pantalla reciben el importe final, no los valores intermedios.
+- Desactivación de las animaciones cuando el dispositivo solicita reducir movimiento.
+- Menú lateral desplazable para alcanzar todas las opciones en ventanas de poca altura.
+- Panel de pedido sin anclaje vertical: se puede recorrer hasta los datos del comprobante y el cobro al desplazar la página.
+- Estilos de pantalla separados de la impresión para conservar la presentación de los documentos.
+
+La actualización afecta a `client/` y a esta documentación. No cambia las fórmulas de importes, los permisos, la emisión de borradores, el inventario ni los datos persistidos. Se compilan tanto la aplicación local como la demo pública de consulta. Se verificaron portada, resumen y catálogo en Chrome de escritorio; no se ha probado esta revisión en un teléfono físico ni se ha repetido la impresión desde el navegador.
+
+## Imágenes referenciales en el punto de venta
+
+Se incorporaron las 12 fotos de la carpeta `imagenes/`, sin modificar sus originales: rosa roja (FL-001), rosa blanca (FL-002), girasol (FL-003), tulipán (FL-004), ramo de rosas clásico (FL-005), ramo de girasoles (FL-006), box de rosas premium (FL-007), arreglo floral de mesa (FL-008), orquídea en maceta (FL-009), tarjeta de dedicatoria (FL-010), globo de ocasión (FL-011) y box floral edición especial (FL-012).
+
+Las copias usadas por la aplicación están en `public/products/` y su relación con los SKU se configura en `client/productImages.ts`. Vite las incluye en las compilaciones local y pública de Vercel. No se consultan sitios externos para cargarlas.
+
+Cada foto tiene la etiqueta **Imagen referencial**, texto alternativo y carga diferida. Los ramos, arreglos y complementos se muestran completos dentro del marco; las flores individuales tienen un encuadre de detalle. Si una foto no carga, se presenta la ilustración de respaldo. La asociación se realiza por SKU y conserva el nombre y el precio de cada producto.
+
+## Modo nocturno
+
+El botón de luna/sol alterna entre modo claro y nocturno. Está en la portada, en el acceso y en la barra superior del sistema. La elección se guarda únicamente en `localStorage` del navegador (`sv_theme`), se comparte entre pestañas del mismo origen y se conserva al recargar. Si no hay una elección guardada se sigue el tema del sistema operativo.
+
+Si el almacenamiento está bloqueado, el botón sigue funcionando durante la sesión. `public/theme-init.js` aplica el tema antes de cargar React; no usa servicios externos ni scripts en línea. La preferencia es local y no se envía a la API.
+
+El tema cubre el catálogo, los formularios, el inventario, las tablas y los diálogos. Las fotografías conservan sus colores originales. Los estilos nocturnos se aplican solo a pantalla: la impresión de documentos mantiene su fondo blanco. El modo nocturno también está incluido en la compilación de Vercel.
+
+## Ventanas de edición adaptables
+
+Los diálogos de pedido, comprobante, emisor, inventario, anulación y vista de documentos se muestran en un portal directamente bajo `document.body`. Así su posición fija no depende de las animaciones ni del desplazamiento de la página.
+
+El encabezado y los botones de acción se mantienen fuera del área desplazable. Los campos tienen su propio desplazamiento vertical, con columnas adaptables y una sola columna en pantallas angostas. La altura usa el espacio visual disponible y se actualiza al redimensionar o aparecer el teclado móvil. Se conservan navegación con Tab, cierre y restauración del foco. Los estilos de impresión mantienen el documento completo.
 
 ## Frontend y Vercel
 

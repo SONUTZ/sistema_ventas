@@ -24,7 +24,7 @@ export function FloristOrderForm({order, onChange, onSave}: {
     e.preventDefault();
     try { onChange(parseFloristOrder(order)); setError(''); onSave(); }
     catch (e) { setError((e as Error).message); }
-  }} className="florist-order-form">
+  }} className="florist-order-form"><div className="modal-form-body">
     <div className="fulfillment-options" aria-label="Modalidad del pedido">
       {([['counter','Mostrador',Flower2],['pickup','Recojo',Store],['delivery','Delivery',Truck]] as const).map(([id,label,Icon]) =>
         <button key={id} type="button" aria-pressed={order.fulfillment===id}
@@ -62,6 +62,6 @@ export function FloristOrderForm({order, onChange, onSave}: {
         <small>{order.dedication.length}/500 caracteres</small></label>
     </div>
     {error&&<p className="form-error" role="alert">{error}</p>}
-    <div className="modal-actions"><button type="submit" className="btn primary">Guardar datos del pedido</button></div>
+    </div><div className="modal-actions"><button type="submit" className="btn primary">Guardar datos del pedido</button></div>
   </form>;
 }

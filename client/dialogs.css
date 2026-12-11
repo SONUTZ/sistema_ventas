@@ -1,0 +1,58 @@
+/* Dialogs have one scroll area and a separate footer. Rules apply only to screen. */
+@media screen{
+ :root{--dialog-surface:#fff;--dialog-line:#dce6de;--dialog-shadow:#173a2012}
+ :root[data-theme=dark]{--dialog-surface:#172520;--dialog-line:#41563a;--dialog-shadow:#00000033}
+ .modal-backdrop{position:fixed;inset:auto;top:var(--dialog-top,0);left:var(--dialog-left,0);width:var(--dialog-width,100%);height:var(--dialog-height,100vh);height:var(--dialog-height,100dvh);display:grid;place-items:center;padding:20px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:hidden;z-index:100;box-sizing:border-box}
+ .responsive-modal{display:flex;flex-direction:column;position:relative;inset:auto;margin:0;width:min(680px,100%);max-width:100%;max-height:100%;min-height:0;padding:0;overflow:hidden;border-radius:17px;background:var(--dialog-surface);box-sizing:border-box}
+ .responsive-modal .modal-title{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0;padding:22px 24px 18px;border-bottom:1px solid var(--dialog-line);background:var(--dialog-surface);min-width:0;z-index:2}
+ .responsive-modal .modal-title>div{min-width:0}
+ .responsive-modal .modal-title h2{font-size:24px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+ .responsive-modal .modal-title p{margin:8px 0 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+ .responsive-modal .modal-title>.icon-btn{flex:none;width:38px;height:38px;margin:-4px -6px 0 0}
+ .modal-content{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-width:100%;overflow:hidden}
+ .modal-content>form,.modal-content>.issuer-panel>form{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-width:100%;padding:0;margin:0;overflow:hidden}
+ .modal-content>.issuer-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;max-width:100%}
+ .modal-content>.issuer-panel>.panel-title{display:none}
+ .responsive-modal .modal-form-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:22px 24px 24px;overscroll-behavior:contain;scroll-padding-block:18px;scrollbar-width:thin;scrollbar-color:#91ac8f transparent;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+ .responsive-modal .modal-form-body>.fulfillment-options{margin-top:0}
+ .responsive-modal .modal-form-body>.hint:first-child{margin-top:0}
+ .responsive-modal .modal-form-body>.order-fields{max-width:100%}
+ .responsive-modal .modal-form-body .field{min-width:0}
+ .responsive-modal .modal-form-body input,.responsive-modal .modal-form-body select,.responsive-modal .modal-form-body textarea{max-width:100%}
+ .responsive-modal .modal-actions{position:relative;display:flex;flex:none;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:0;padding:16px 24px;border-top:1px solid var(--dialog-line);background:var(--dialog-surface);box-shadow:0 -6px 16px var(--dialog-shadow);z-index:3}
+ .responsive-modal .modal-actions .btn{min-height:44px;max-width:100%;min-width:115px;white-space:normal;line-height:1.5;flex:0 1 auto}
+ .receipt-modal{width:min(560px,100%)}
+ .modal-content>.receipt-paper{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:24px;margin:0;border:0;border-radius:0;scrollbar-width:thin;scrollbar-color:#91ac8f transparent}
+ [data-theme=dark] .responsive-modal .modal-form-body,[data-theme=dark] .modal-content>.receipt-paper{scrollbar-color:#789569 transparent}
+}
+@media screen and (max-width:600px){
+ .modal-backdrop{padding:10px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .responsive-modal{width:100%;border-radius:14px}
+ .responsive-modal .modal-title{padding:18px 17px 15px;gap:10px}
+ .responsive-modal .modal-title h2{font-size:21px;line-height:1.3}
+ .responsive-modal .modal-title p{font-size:13px;line-height:1.5;margin-top:6px}
+ .responsive-modal .modal-title>.icon-btn{width:34px;height:34px;margin:-4px -5px 0 0}
+ .responsive-modal .modal-form-body,.modal-content>.receipt-paper{padding:18px 17px 21px}
+ .responsive-modal .order-fields{grid-template-columns:1fr;gap:17px}
+ .responsive-modal .order-fields .full{grid-column:auto}
+ .responsive-modal .modal-actions{padding:13px 17px;gap:9px}
+ .responsive-modal .modal-actions .btn{flex:1 1 auto;font-size:14px;min-width:100px;min-height:44px}
+ .responsive-modal .fulfillment-options{gap:6px}
+ .responsive-modal .fulfillment-options button{font-size:13px;padding:10px 7px;min-height:44px;gap:6px}
+}
+@media screen and (max-height:600px){
+ .modal-backdrop{padding-top:8px;padding-bottom:8px}
+ .responsive-modal .modal-title{padding-top:13px;padding-bottom:12px}
+ .responsive-modal .modal-title h2{font-size:21px}
+ .responsive-modal .modal-title p{font-size:12px;line-height:1.4;margin-top:5px}
+ .responsive-modal .modal-form-body{padding-top:17px;padding-bottom:18px}
+ .responsive-modal .modal-actions{padding-top:11px;padding-bottom:11px}
+ .responsive-modal .modal-actions .btn{min-height:40px;padding-top:9px;padding-bottom:9px}
+}
+@media screen and (max-height:380px){.responsive-modal .modal-title p{display:none}.responsive-modal .modal-title{padding-top:10px;padding-bottom:10px}.responsive-modal .modal-title h2{font-size:19px}.responsive-modal .modal-actions{padding-top:8px;padding-bottom:8px}}
+@media print{
+ html,body{overflow:visible!important;height:auto!important;max-height:none!important;padding-right:0!important}
+ .responsive-modal,.modal-content,.modal-form-body,.modal-content>form{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important}
+ .modal-content>.receipt-paper{padding:0!important;overflow:visible!important;height:auto!important;max-height:none!important}
+ .responsive-modal .modal-title,.responsive-modal .modal-actions{display:none!important}
+}
