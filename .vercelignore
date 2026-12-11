@@ -1,0 +1,11 @@
+runtime
+node_modules
+build
+dist
+dist-vercel
+.git
+.env
+.env.local
+*.sqlite*
+*.log
+tests

@@ -1,0 +1,15 @@
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
+import {Central} from './central.js';
+import {Store} from './core.js';
+import {Synchronizer} from './sync.js';
+import {coordinatorServer} from './http.js';
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const directory=resolve(process.env.SV_DATA_DIR||resolve(root,'runtime'));mkdirSync(directory,{recursive:true});const keyPath=resolve(directory,'sync-keys.json');if(!existsSync(keyPath))writeFileSync(keyPath,JSON.stringify({sol:randomBytes(32).toString('hex'),norte:randomBytes(32).toString('hex')}),{mode:0o600,flag:'wx'});const keys=JSON.parse(readFileSync(keyPath,'utf8'));
+const port=Number(process.env.SV_PORT||8520),centralPort=Number(process.env.SV_CENTRAL_PORT||8521),host=process.argv.includes('--lan')?'0.0.0.0':'127.0.0.1';
+const central=new Central(resolve(directory,'central.sqlite'),keys),centralServer=central.server(),store=new Store(resolve(directory,'coordinator.sqlite')),sync=new Synchronizer(store,`http://127.0.0.1:${centralPort}`,keys),server=coordinatorServer(store,sync,resolve(root,'dist'));
+centralServer.on('error',e=>{console.error('No se pudo iniciar el central local:',e.message);process.exit(1);});server.on('error',e=>{console.error('No se pudo iniciar el coordinador:',e.message);process.exit(1);});
+centralServer.listen(centralPort,'127.0.0.1',()=>{server.listen(port,host,()=>{console.log(`Sistema Ventas: http://127.0.0.1:${port}`);console.log('FASE 1: coordinador y central local independientes; datos ficticios, sin servicios de nube contratados.');if(host==='0.0.0.0')console.log(`Modo de prueba LAN: otras cajas pueden entrar a http://IP-DE-ESTE-EQUIPO:${port}`);sync.start();});});
+function stop(){sync.stop();server.close(()=>store.close());centralServer.close(()=>central.close());setTimeout(()=>process.exit(0),800).unref();}process.on('SIGINT',stop);process.on('SIGTERM',stop);

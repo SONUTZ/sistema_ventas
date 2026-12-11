@@ -1,0 +1,20 @@
+node_modules/
+build/
+dist/
+runtime/
+.env
+.env.*
+*.log
+*.zip
+
+dist-vercel/
+.vercel/
+.env.*
+!.env.public
+
+# Local databases, signing keys and certificate files must not be versioned.
+*.sqlite*
+sync-keys.json
+*.pem
+*.pfx
+*.p12
