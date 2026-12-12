@@ -151,3 +151,9 @@ El punto de venta permite seleccionar Efectivo, Transferencia, Yape, Tarjeta de 
 Solamente Efectivo solicita monto recibido y calcula vuelto. Para Transferencia, Yape y tarjetas, Django registra el total de la venta como importe declarado y vuelto cero. El cajero debe verificar el abono o la aprobación en el proveedor/POS antes de confirmar. La aplicación no consulta Yape ni bancos, no ejecuta cargos y no solicita PAN, CVV, vencimiento ni claves. Usar tarjeta de crédito no crea una cuenta por cobrar a cuotas dentro de la florería; la venta mantiene su condición de contado.
 
 La migración `0003` amplía el campo de medio de pago y conserva las ventas anteriores. Los pedidos sin conexión siguen siendo pedidos sin cobro; el medio se selecciona al revisar el carrito con el coordinador conectado.
+
+## Perfiles en la demo pública
+
+GitHub Pages y Vercel muestran cuatro perfiles de ejemplo: Proveedor del servicio, Administrador El Sol, Caja 01 El Sol y Caja 02 El Sol. Selecciona una tarjeta y pulsa **Explorar perfil seleccionado**. Cada perfil cambia la vista y el rol; las cajas muestran únicamente su caja asignada en el selector. Cerrar sesión permite elegir otro perfil.
+
+Es una simulación de navegación con información ficticia: no consulta Django, no autentica cuentas reales, no registra ventas ni permite cambios. Los tres accesos rápidos de Norte siguen ocultos. En la instalación local se mantienen la contraseña y las validaciones del servidor.

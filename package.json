@@ -17,7 +17,8 @@
     "migrate": "python run.py migrate",
     "dev:backend": "python run.py serve_local",
     "test:offline": "node --test client/offline.test.mjs",
-    "build:pages": "tsc --noEmit -p tsconfig.json && vite build --mode public --base=/sistema_ventas/ --outDir dist-pages"
+    "build:pages": "tsc --noEmit -p tsconfig.json && vite build --mode public --base=/sistema_ventas/ --outDir dist-pages",
+    "test:profiles": "node --test client/demoProfiles.test.mjs"
   },
   "dependencies": {
     "lucide-react": "1.89.0",
