@@ -16,3 +16,5 @@ __pycache__
 *.py
 *.key
 requirements.txt
+
+dist-pages/

@@ -1,0 +1,1 @@
+{"id": "./", "name": "Sistema Ventas · Florería", "short_name": "Florería", "lang": "es", "start_url": "./#sistema", "scope": "./", "display": "standalone", "theme_color": "#205944", "background_color": "#f5f8f3", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

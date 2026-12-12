@@ -1,3 +1,4 @@
+import {asset} from './assets';
 import React,{useState} from 'react';
 import {Flower2,Leaf,ShieldCheck,ShoppingBasket,Truck,Store,Monitor,Check,CalendarDays,Cloud} from 'lucide-react';
 import {publicPreview} from './preview';
@@ -8,11 +9,11 @@ export function Welcome({onEnter}:{onEnter:()=>void}) {
  const [mode,setMode]=useState<'counter'|'pickup'|'delivery'>('delivery');
  const modes=[['counter','Mostrador',Store],['pickup','Recojo',ShoppingBasket],['delivery','Delivery',Truck]] as const;
  return <div className="welcome">
-  <header className="welcome-nav"><a className="welcome-brand" href="/"><span><Flower2 size={27}/></span><div>Sistema Ventas<small>PARA FLORERÍAS</small></div></a>
+  <header className="welcome-nav"><a className="welcome-brand" href={import.meta.env.BASE_URL}><span><Flower2 size={27}/></span><div>Sistema Ventas<small>PARA FLORERÍAS</small></div></a>
    <nav><a href="#pedidos">Tus pedidos</a><a href="#operacion">Cómo funciona</a></nav>
    <div className="welcome-nav-actions"><ThemeToggle compact/><button className="btn primary" onClick={onEnter}><span className="entry-long">{publicPreview?'Explorar demo':'Ingresar al sistema'}</span><span className="entry-short">{publicPreview?'Demo':'Ingresar'}</span></button></div></header>
   <main className="welcome-main">
-   <section className="floral-hero"><img className="hero-photo" src="/florist-hero.webp" alt="Ramo de rosas coral y follaje sobre una mesa de florería" fetchPriority="high"/>
+   <section className="floral-hero"><img className="hero-photo" src={asset('florist-hero.webp')} alt="Ramo de rosas coral y follaje sobre una mesa de florería" fetchPriority="high"/>
     <div className="hero-shade"/><div className="hero-copy"><p className="hero-kicker"><Leaf size={16}/>EL CUIDADO ESTÁ EN LOS DETALLES</p>
      <h1>Haz florecer<br/>cada <em>venta.</em></h1><p>Tu catálogo, tus pedidos y tus cajas en un solo lugar. Más claridad para tu florería, más atención para cada detalle.</p>
      <div className="hero-actions"><button className="btn hero-cta" onClick={onEnter}><Flower2 size={19}/>{publicPreview?'Conocer el sistema':'Abrir mi florería'}</button><a className="hero-secondary" href="#pedidos">Explorar los pedidos</a></div>

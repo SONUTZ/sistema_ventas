@@ -99,12 +99,18 @@ def checkout(user,data):
     # Keep the exact legacy JSON field order and representation for retries imported from Node.
     normalized={}
     if 'billing' in data: normalized['billing']=billing
+    if 'offlineOrderKey' in data: normalized['offlineOrderKey']=data['offlineOrderKey']
     normalized.update(order=order,registerId=register.id,payment=data['payment'],received=data['received'],lines=sorted(lines,key=lambda line:line['productId']))
     digest=hashlib.sha256(dumps(normalized).encode()).hexdigest()
     repeated=Operation.objects.filter(tenant_id=user.tenant_id,key=key).first()
     if repeated:
         require(repeated.request_hash==digest,'La clave de operación ya se usó con otra venta.',409)
         return sale_dto(get_sale(repeated.sale_id,user.tenant_id))
+    draft=None
+    if 'offlineOrderKey' in data:
+        from .offline_orders import checkout_draft
+        draft=checkout_draft(user,data['offlineOrderKey'])
+        require(draft.register_id==register.id,'Revisa el pedido en su caja original.')
     seen=set();prepared=[];total=0
     for line in normalized['lines']:
         require(line['productId'] not in seen,'Producto repetido.');seen.add(line['productId'])
@@ -128,6 +134,8 @@ def checkout(user,data):
         SaleLine.objects.create(sale=sale,product=product,name=product.name,quantity=quantity,unit_price=product.price,line_total=product.price*quantity)
         StockMove.objects.create(id=str(uuid4()),tenant_id=user.tenant_id,product_id=product.id,delta=-quantity,reason='sale',actor=user.name,created_at=now(),sale_id=sale.id)
     Operation.objects.create(tenant_id=user.tenant_id,key=key,request_hash=digest,sale=sale)
+    if draft:
+        draft.status='converted';draft.sale=sale;draft.save(update_fields=['status','sale'])
     audit(user.tenant_id,'sale_completed',user.name,f'Venta {number} por {total} céntimos.');enqueue(sale)
     return sale_dto(sale)
 @transaction.atomic

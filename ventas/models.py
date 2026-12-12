@@ -141,3 +141,17 @@ class Setting(models.Model):
     value = models.TextField()
     class Meta:
         db_table = 'settings'
+
+class OfflineOrder(models.Model):
+    key = models.CharField(primary_key=True, max_length=80)
+    tenant = models.ForeignKey(Tenant, on_delete=models.PROTECT)
+    user = models.ForeignKey(User, on_delete=models.PROTECT)
+    register = models.ForeignKey(Register, on_delete=models.PROTECT)
+    payload = models.JSONField()
+    payload_hash = models.CharField(max_length=64)
+    created_at = models.CharField(max_length=40)
+    status = models.CharField(max_length=12, default='pending')
+    sale = models.OneToOneField(Sale, null=True, on_delete=models.PROTECT)
+    class Meta:
+        db_table = 'offline_orders'
+        constraints = [models.CheckConstraint(condition=models.Q(status__in=['pending','converted']), name='offline_order_status_valid')]

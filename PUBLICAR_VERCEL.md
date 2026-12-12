@@ -29,3 +29,9 @@ En la instalación local, Django y Waitress sirven tanto `/api/` como los archiv
 Para publicar una interfaz operativa en internet se necesita alojar Django por separado, preparar el dominio/origen de la API, HTTPS, cookies/CSRF y el mecanismo de comunicación con cada coordinador. La configuración actual conserva el alcance local: no expone SQLite ni la red del cliente. No basta cambiar la bandera de vista pública para disponer de un backend de nube.
 
 `runtime/`, `.venv/`, claves y bases están excluidos de Git y del paquete Vercel. La instalación y operación local se documentan en [README.md](README.md).
+
+## GitHub Pages
+
+La demo pública se publica en https://sonutz.github.io/sistema_ventas/ con el flujo `.github/workflows/pages.yml`. En Settings → Pages, Source debe ser **GitHub Actions**. El flujo instala dependencias, ejecuta `npm run build:pages` y publica solamente `dist-pages/`. No publica archivos Python, bases, claves ni el código fuente TypeScript sin compilar.
+
+La ruta de compilación es `/sistema_ventas/`; las fotos, iconos, portada y recursos React siguen esa ruta. El acceso usa datos ficticios y los cobros siguen deshabilitados. Pages aloja una demo estática: la API operativa Django se inicia localmente o requiere alojamiento separado. Vercel conserva su comando `build:vercel` y la instalación local conserva `npm run build`.

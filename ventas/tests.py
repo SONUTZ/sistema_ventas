@@ -150,6 +150,54 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.get('/products/box-rosas-premium.jpg').get('Content-Type'),'image/jpeg')
         self.assertNotEqual(self.client.get('/../requirements.txt').status_code,200)
 
+    def draft(self):
+        return dict(key=str(uuid4()),registerId='sol-1',clientCreatedAt=service.now(),lines=[dict(productId='sol-f1',quantity=2,observedUnitPrice=450)],order=empty_order(),billing=empty_billing())
+    def test_pending_order_does_not_sell_or_reserve_stock(self):
+        from .models import OfflineOrder
+        payload=self.draft()
+        response=self.post('offline-orders',payload)
+        self.assertEqual(response.status_code,200);self.assertEqual(response.json()['order']['status'],'pending')
+        self.assertEqual(Product.objects.get(pk='sol-f1').stock,36)
+        self.assertEqual(Sale.objects.count(),0);self.assertEqual(Outbox.objects.count(),0)
+        self.assertEqual(self.post('offline-orders',payload).status_code,200)
+        self.assertEqual(OfflineOrder.objects.count(),1)
+        payload['lines'][0]['quantity']=3
+        self.assertEqual(self.post('offline-orders',payload).status_code,409)
+    def test_pending_order_prices_and_stock_rechecked_on_conversion(self):
+        from .models import OfflineOrder
+        draft=self.draft();self.post('offline-orders',draft)
+        Product.objects.filter(pk='sol-f1').update(price=700,stock=1)
+        checkout=body(quantity=2);checkout['offlineOrderKey']=draft['key']
+        self.assertEqual(self.post('sales',checkout).status_code,409)
+        self.assertEqual(OfflineOrder.objects.get().status,'pending')
+        Product.objects.filter(pk='sol-f1').update(stock=5)
+        response=self.post('sales',checkout);self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json()['sale']['total'],1400)
+        self.assertEqual(OfflineOrder.objects.get().status,'converted')
+        self.assertEqual(self.post('sales',checkout).json()['sale']['id'],response.json()['sale']['id'])
+        checkout['key']=str(uuid4());self.assertEqual(self.post('sales',checkout).status_code,409)
+        self.assertEqual(Sale.objects.count(),1)
+    def test_pending_order_scope_and_invalid_data(self):
+        draft=self.draft();draft['lines'][0]['productId']='norte-f1'
+        self.assertEqual(self.post('offline-orders',draft).status_code,403)
+        draft=self.draft();draft['clientCreatedAt']='fecha';self.assertEqual(self.post('offline-orders',draft).status_code,400)
+        draft=self.draft();draft['lines'][0]['quantity']=True;self.assertEqual(self.post('offline-orders',draft).status_code,400)
+        draft=self.draft();self.post('offline-orders',draft)
+        self.post('login',dict(email='admin.norte@demo.local',password='DemoVentas!2026'))
+        self.assertEqual(self.client.get('/api/offline-orders').json()['orders'],[])
+        foreign=body('norte-f1',register='norte-1');foreign['offlineOrderKey']=draft['key']
+        self.assertEqual(self.post('sales',foreign).status_code,404)
+    def test_cashier_can_only_convert_own_pending_orders(self):
+        draft=self.draft();self.post('offline-orders',draft)
+        self.post('login',dict(email='caja1.sol@demo.local',password='DemoVentas!2026'))
+        self.assertEqual(self.client.get('/api/offline-orders').json()['orders'],[])
+        sale=body();sale['offlineOrderKey']=draft['key']
+        self.assertEqual(self.post('sales',sale).status_code,403)
+    def test_service_worker_and_manifest_are_served(self):
+        self.assertEqual(self.client.get('/sw.js').status_code,200)
+        self.assertEqual(self.client.get('/sw.js')['Service-Worker-Allowed'],'/')
+        self.assertEqual(self.client.get('/manifest.webmanifest')['Content-Type'],'application/manifest+json')
+
 class ConcurrentSaleTests(TransactionTestCase):
     def test_two_registers_last_unit(self):
         call_command('seed_demo',verbosity=0)

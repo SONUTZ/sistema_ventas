@@ -113,3 +113,33 @@ Vercel sigue publicando únicamente el frontend público de consulta con datos f
 | `runtime/` | Datos y claves locales, excluidos de Git |
 
 El prototipo no es todavía un servicio comercial: faltan alta y mantenimiento de clientes, despliegue administrado, HTTPS, identidades reales, copias periódicas, monitoreo y emisión tributaria. El cambio a Django no presenta esas funciones como terminadas.
+
+## Pedidos pendientes sin conexión — primera etapa
+
+Los accesos rápidos de Administrador Norte, Caja 01 Norte y Caja 02 Norte se retiraron de la pantalla de acceso. Se conservan los negocios, usuarios e históricos anteriores; ocultar las tarjetas no elimina cuentas ni modifica permisos.
+
+En Punto de venta, **Guardar pedido pendiente** guarda productos y datos de entrega en IndexedDB de ese navegador. El guardado solo se confirma cuando termina la transacción local. No solicita registrar dinero recibido, no registra una venta, no emite un documento y no reserva stock. El pedido se conserva al recargar o cerrar y abrir ese mismo navegador; el modo privado, borrar datos del sitio o falta de espacio pueden impedir su conservación. La pantalla Pedidos pendientes permite descargar un respaldo JSON de los pedidos locales.
+
+El catálogo y la identidad básica de la última sesión válida se conservan durante cuatro horas desde la última consulta autorizada. No se guardan contraseñas, tokens, históricos de ventas, auditoría ni réplica central. El acceso de proveedor no habilita esta vista local. Una respuesta 401/403 invalida la copia del catálogo; los pedidos sin enviar se conservan asociados a su usuario y negocio, para recuperarlos al iniciar sesión con esa cuenta.
+
+Al reconectar y autenticar la misma cuenta se envían automáticamente los pedidos. Django vuelve a comprobar negocio, usuario, caja, formatos y productos. Una clave repetida con el mismo contenido devuelve el mismo pedido; un contenido diferente requiere revisión. El navegador elimina la copia local únicamente después de recibir la confirmación de la misma clave y negocio. Los errores de red conservan la cola y se reintentan; un conflicto queda marcado para revisión.
+
+En **Pedidos pendientes**, los pedidos recibidos por Django pueden revisarse en el carrito. Se mantienen en estado pendiente hasta que una persona confirma el cobro con conexión. Django recalcula precios, comprueba existencias y convierte el pedido una sola vez dentro de la misma transacción de venta. El precio observado sin conexión es solo referencial. La nueva tabla `offline_orders` se crea con la migración `0002_offlineorder` y no altera ventas históricas.
+
+La compilación local genera `sw.js`: precarga únicamente HTML, JavaScript, CSS, imágenes e iconos. No intercepta ni almacena respuestas de `/api/`. Después de completar la primera carga y activar el trabajador, la aplicación puede abrirse sin red. Esto requiere **localhost o HTTPS**; en otra computadora que accede por una IP LAN con HTTP, el navegador no habilita el service worker. Para abrir desde esas cajas sin red se debe preparar HTTPS confiable por dispositivo. La instalación inicial y las actualizaciones requieren conexión al coordinador. La demo pública de Vercel mantiene su modo de consulta y no registra pedidos locales.
+
+Esta etapa permite preparar pedidos, no vender con inventario garantizado entre cajas aisladas. La asignación de cupos de stock por caja y los cobros autónomos quedan fuera de esta etapa. Verifica con dos equipos reales antes de usarlo en operación.
+
+Pruebas del almacenamiento del navegador y del service worker generado:
+
+```powershell
+npm run build
+npm run test:offline
+npm test
+```
+
+## GitHub Pages
+
+La demo pública se publica en https://sonutz.github.io/sistema_ventas/ con el flujo `.github/workflows/pages.yml`. En Settings → Pages, Source debe ser **GitHub Actions**. El flujo instala dependencias, ejecuta `npm run build:pages` y publica solamente `dist-pages/`. No publica archivos Python, bases, claves ni el código fuente TypeScript sin compilar.
+
+La ruta de compilación es `/sistema_ventas/`; las fotos, iconos, portada y recursos React siguen esa ruta. El acceso usa datos ficticios y los cobros siguen deshabilitados. Pages aloja una demo estática: la API operativa Django se inicia localmente o requiere alojamiento separado. Vercel conserva su comando `build:vercel` y la instalación local conserva `npm run build`.

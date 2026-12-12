@@ -38,6 +38,10 @@ def api(request,path):
         if path=='logout' and request.method=='POST':
             service.logout(token);response=JsonResponse({'ok':True});response.delete_cookie('sv_session',samesite='Strict');return response
         user=service.authenticate(token)
+        if path=='offline-orders':
+            from .offline_orders import receive_order, list_orders
+            if request.method=='GET': return JsonResponse({'orders':list_orders(user)})
+            if request.method=='POST': return JsonResponse({'order':receive_order(user,data)})
         if path=='snapshot' and request.method=='GET': return JsonResponse(service.snapshot(user,request.GET.get('tenant')))
         if request.method=='POST':
             if path=='sales': return JsonResponse({'sale':service.checkout(user,data)})
@@ -74,4 +78,7 @@ def frontend(request,path):
         if destination.suffix: return JsonResponse({'error':'Archivo no encontrado.'},status=404)
         destination=root/'index.html'
     if not destination.is_file(): return JsonResponse({'error':'Compila la interfaz con npm run build.'},status=503)
-    return FileResponse(destination.open('rb'),content_type=mimetypes.guess_type(destination)[0] or 'application/octet-stream')
+    mime='application/manifest+json' if destination.suffix=='.webmanifest' else mimetypes.guess_type(destination)[0] or 'application/octet-stream'
+    response=FileResponse(destination.open('rb'),content_type=mime)
+    if destination.name=='sw.js': response['Service-Worker-Allowed']='/'
+    return response

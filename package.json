@@ -15,18 +15,22 @@
     "dev": "vite",
     "preview:vercel": "vite preview --outDir dist-vercel --host 127.0.0.1 --port 8523",
     "migrate": "python run.py migrate",
-    "dev:backend": "python run.py serve_local"
+    "dev:backend": "python run.py serve_local",
+    "test:offline": "node --test client/offline.test.mjs",
+    "build:pages": "tsc --noEmit -p tsconfig.json && vite build --mode public --base=/sistema_ventas/ --outDir dist-pages"
   },
   "dependencies": {
+    "lucide-react": "1.89.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "lucide-react": "1.89.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
     "@types/node": "22.19.15",
     "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3"
+    "@types/react-dom": "19.2.3",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
   }
 }
