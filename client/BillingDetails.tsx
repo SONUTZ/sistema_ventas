@@ -1,6 +1,7 @@
 import React from 'react';
 import type {Sale} from '../shared/types';
 import {documentName} from '../shared/billing';
+import {paymentLabel} from '../shared/payments';
 export function BillingDetails({sale}:{sale:Sale}){
  const doc=sale.billing;if(!doc)return null;
  const {input,issuer}=doc;
@@ -12,6 +13,7 @@ export function BillingDetails({sale}:{sale:Sale}){
    {issuer.ruc&&<><dt>RUC del emisor</dt><dd>{issuer.ruc}</dd></>}
    {issuer.address&&<><dt>Dirección del emisor</dt><dd>{issuer.address}</dd></>}
    <dt>Cliente</dt><dd>{input.customerName||'Consumidor final sin identificar'}</dd>
+   <dt>Medio de pago</dt><dd>{paymentLabel(sale.payment)}{sale.payment!=='cash'?' · declarado':''}</dd>
    {input.identityKind!=='none'&&<><dt>{({dni:'DNI',ruc:'RUC',ce:'Carné de extranjería',passport:'Pasaporte'} as const)[input.identityKind]}</dt><dd>{input.identityNumber}</dd></>}
    {input.customerAddress&&<><dt>Dirección del cliente</dt><dd>{input.customerAddress}</dd></>}
    {input.customerEmail&&<><dt>Correo registrado</dt><dd>{input.customerEmail}</dd></>}

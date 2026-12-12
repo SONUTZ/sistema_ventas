@@ -11,6 +11,7 @@ from django.db.models import F
 from django.utils import timezone
 from .models import Tenant, Register, User, Session, Product, Sale, SaleLine, Operation, DocumentSequence, StockMove, Outbox, Audit, Setting
 from .validation import AppError, require, integer, parse_order, parse_billing, empty_billing, parse_issuer, validate_billing
+from .payments import PAYMENT_METHODS
 
 def now(): return timezone.now().isoformat(timespec='milliseconds').replace('+00:00','Z')
 def dumps(value): return json.dumps(value,ensure_ascii=False,separators=(',',':'))
@@ -93,7 +94,7 @@ def checkout(user,data):
     register=check_register(user,data.get('registerId'))
     lines=data.get('lines');require(isinstance(lines,list) and 1<=len(lines)<=100,'Agrega entre 1 y 100 productos.')
     require(all(isinstance(l,dict) and isinstance(l.get('productId'),str) and integer(l.get('quantity'),1,9999) for l in lines),'Producto o cantidad inválidos.')
-    require(data.get('payment') in ['cash','transfer'],'Medio de pago inválido.')
+    require(isinstance(data.get('payment'),str) and data['payment'] in PAYMENT_METHODS,'Medio de pago inválido.')
     require(integer(data.get('received'),0,100000000),'Monto recibido inválido.')
     order=parse_order(data.get('order'));billing=parse_billing(data['billing']) if 'billing' in data else empty_billing()
     # Keep the exact legacy JSON field order and representation for retries imported from Node.
@@ -125,7 +126,7 @@ def checkout(user,data):
     sequence.sequence+=1;require(sequence.sequence<=99999999,'Numeración interna agotada.',409);sequence.save()
     record=dict(input=billing,issuer=profile or dict(legalName='',tradeName=get_tenant(user.tenant_id).name,ruc='',address='',email='',phone=''),number=f"DEMO-{dict(ticket='T',boleta='B',factura='F')[billing['kind']]}001-{sequence.sequence:08d}",status='internal' if billing['kind']=='ticket' else 'draft',currency='PEN',paymentTerms='cash',taxStatus='not_configured')
     register.sequence+=1;register.save(update_fields=['sequence'])
-    received=total if data['payment']=='transfer' else data['received']
+    received=total if data['payment']!='cash' else data['received']
     number=re.sub(r'\D','',register.name).zfill(2)+f'-{register.sequence:06d}'
     sale=Sale.objects.create(id=str(uuid4()),tenant_id=user.tenant_id,register=register,operator=user,number=number,created_at=now(),payment=data['payment'],status='completed',total=total,received=received,change=received-total,order_json=dumps(order),billing_json=dumps(record))
     for product,quantity in prepared:

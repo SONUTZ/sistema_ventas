@@ -1,4 +1,5 @@
 from django.db import models
+from .payments import PAYMENT_METHODS
 
 class Tenant(models.Model):
     id = models.CharField(primary_key=True, max_length=80)
@@ -61,7 +62,7 @@ class Sale(models.Model):
     operator = models.ForeignKey(User, on_delete=models.PROTECT)
     number = models.CharField(max_length=40)
     created_at = models.CharField(max_length=40)
-    payment = models.CharField(max_length=10)
+    payment = models.CharField(max_length=20, choices=list(PAYMENT_METHODS.items()))
     status = models.CharField(max_length=10)
     total = models.PositiveIntegerField()
     received = models.PositiveIntegerField()

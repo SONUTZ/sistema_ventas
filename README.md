@@ -143,3 +143,11 @@ npm test
 La demo pública se publica en https://sonutz.github.io/sistema_ventas/ con el flujo `.github/workflows/pages.yml`. En Settings → Pages, Source debe ser **GitHub Actions**. El flujo instala dependencias, ejecuta `npm run build:pages` y publica solamente `dist-pages/`. No publica archivos Python, bases, claves ni el código fuente TypeScript sin compilar.
 
 La ruta de compilación es `/sistema_ventas/`; las fotos, iconos, portada y recursos React siguen esa ruta. El acceso usa datos ficticios y los cobros siguen deshabilitados. Pages aloja una demo estática: la API operativa Django se inicia localmente o requiere alojamiento separado. Vercel conserva su comando `build:vercel` y la instalación local conserva `npm run build`.
+
+## Medios de pago declarados
+
+El punto de venta permite seleccionar Efectivo, Transferencia, Yape, Tarjeta de crédito o Tarjeta de débito. La opción se conserva con la venta y aparece en la ficha del comprobante, impresión/PDF, TXT, historial y exportación CSV.
+
+Solamente Efectivo solicita monto recibido y calcula vuelto. Para Transferencia, Yape y tarjetas, Django registra el total de la venta como importe declarado y vuelto cero. El cajero debe verificar el abono o la aprobación en el proveedor/POS antes de confirmar. La aplicación no consulta Yape ni bancos, no ejecuta cargos y no solicita PAN, CVV, vencimiento ni claves. Usar tarjeta de crédito no crea una cuenta por cobrar a cuotas dentro de la florería; la venta mantiene su condición de contado.
+
+La migración `0003` amplía el campo de medio de pago y conserva las ventas anteriores. Los pedidos sin conexión siguen siendo pedidos sin cobro; el medio se selecciona al revisar el carrito con el coordinador conectado.

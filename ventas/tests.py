@@ -53,6 +53,42 @@ class ApiTests(TestCase):
         self.assertEqual(self.post('sales',request).json()['sale']['id'],sale['id'])
         self.assertEqual(Sale.objects.count(),1);self.assertEqual(Outbox.objects.count(),1)
         request['received']=25000;self.assertEqual(self.post('sales',request).status_code,409)
+
+    def test_new_payment_methods_persist_without_change_and_replicate(self):
+        db=sqlite3.connect(':memory:',isolation_level=None)
+        db.executescript('CREATE TABLE receipts(tenant_id,entity_id,version,hash,received_at,PRIMARY KEY(tenant_id,entity_id,version));CREATE TABLE replica(tenant_id,entity_id,version,payload,PRIMARY KEY(tenant_id,entity_id));')
+        try:
+            for payment in ['yape','credit_card','debit_card']:
+                with self.subTest(payment=payment):
+                    request=body();request.update(payment=payment,received=0)
+                    response=self.post('sales',request);self.assertEqual(response.status_code,200)
+                    sale=response.json()['sale']
+                    self.assertEqual(sale['payment'],payment);self.assertEqual(sale['received'],450);self.assertEqual(sale['change'],0)
+                    self.assertEqual(Sale.objects.get(pk=sale['id']).payment,payment)
+                    payload=json.loads(Outbox.objects.get(entity_id=sale['id']).payload)
+                    self.assertTrue(accept('sol',payload,db)['accepted'])
+                    replica=json.loads(db.execute('SELECT payload FROM replica WHERE entity_id=?',(sale['id'],)).fetchone()[0])
+                    self.assertEqual(replica['payment'],payment)
+            self.assertEqual(Product.objects.get(pk='sol-f1').stock,33)
+        finally:db.close()
+
+    def test_payment_retry_conflict_and_invalid_methods(self):
+        request=body();request.update(payment='yape',received=0)
+        sale=self.post('sales',request).json()['sale']
+        self.assertEqual(self.post('sales',request).json()['sale']['id'],sale['id'])
+        request['payment']='credit_card';self.assertEqual(self.post('sales',request).status_code,409)
+        self.assertEqual(Sale.objects.count(),1)
+        for invalid in ['unknown',None,{},[]]:
+            request=body();request['payment']=invalid
+            self.assertEqual(self.post('sales',request).status_code,400)
+
+    def test_pending_order_can_be_reviewed_and_paid_by_debit_card(self):
+        from .models import OfflineOrder
+        draft=self.draft();self.post('offline-orders',draft)
+        request=body();request.update(payment='debit_card',received=0,offlineOrderKey=draft['key'])
+        response=self.post('sales',request);self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json()['sale']['payment'],'debit_card')
+        self.assertEqual(OfflineOrder.objects.get().status,'converted')
     def test_atomic_rollback_insufficient_cash(self):
         request=body();request['received']=1
         self.assertEqual(self.post('sales',request).status_code,400)
